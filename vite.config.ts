@@ -8,9 +8,20 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'three-vendor': ['three', '@react-three/fiber', '@react-three/drei'],
-          'motion-vendor': ['framer-motion'],
+        manualChunks(id) {
+          if (
+            id.includes('commonjsHelpers') ||
+            id.includes('preload-helper') ||
+            /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)
+          ) {
+            return 'react-vendor';
+          }
+          if (/[\\/]node_modules[\\/](three|@react-three)[\\/]/.test(id)) {
+            return 'three-vendor';
+          }
+          if (/[\\/]node_modules[\\/]framer-motion[\\/]/.test(id)) {
+            return 'motion-vendor';
+          }
         },
       },
     },
